@@ -23,6 +23,22 @@ it('can render an empty sitemap', function () {
     assertMatchesXmlSnapshot($this->sitemap->render());
 });
 
+it('leaves out control characters that xml does not allow', function () {
+    $text = "Line one\x0BLine two\x1F";
+
+    $this->sitemap->add(
+        Url::create('https://example.com/page')
+            ->addImage('https://example.com/image.jpg', $text)
+            ->addVideo('https://example.com/thumbnail.jpg', $text, $text, 'https://example.com/video.mp4')
+    );
+
+    $sitemap = new DOMDocument;
+
+    expect($sitemap->loadXML($this->sitemap->render()))->toBeTrue()
+        ->and($sitemap->getElementsByTagName('caption')->item(0)->textContent)->toBe('Line oneLine two')
+        ->and($sitemap->getElementsByTagName('description')->item(0)->textContent)->toBe('Line oneLine two');
+});
+
 it('can write a sitemap to a file', function () {
     $path = temporaryDirectory()->path('test.xml');
 
