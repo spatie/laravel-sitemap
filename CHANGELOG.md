@@ -2,12 +2,23 @@
 
 All notable changes to `laravel-sitemap` will be documented in this file
 
+## 8.2.1 - 2026-12-17
+
+### Fixed
+
+- Prevent XML-forbidden C0 control characters in sitemap content from making the sitemap malformed ([#600](https://github.com/spatie/laravel-sitemap/pull/600)). Valid Unicode, XML escaping, tabs, line feeds, and carriage returns are preserved.
+- Expand regression coverage for all forbidden control bytes, image captions, video titles and descriptions, and news titles.
+
+This patch is based on 8.2.0 and retains Laravel 12 and Laravel 13 support. It excludes unrelated unreleased changes on main.
+
+**Full changelog:** https://github.com/spatie/laravel-sitemap/compare/8.2.0...8.2.1
+
 ## 8.2.0 - 2026-06-24
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/593
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/594
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/593
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/594
 * Add support for grouping a crawl into multiple sitemaps by @freekmurze in https://github.com/spatie/laravel-sitemap/pull/597
 
 **Full Changelog**: https://github.com/spatie/laravel-sitemap/compare/8.1.0...8.2.0
@@ -55,9 +66,9 @@ Add Laravel 13 support
 ### What's Changed
 
 * Update issue template by @AlexVanderbist in https://github.com/spatie/laravel-sitemap/pull/578
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/579
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/579
 * Added Symfony 8 support to all symfony/* packages. by @thecaliskan in https://github.com/spatie/laravel-sitemap/pull/582
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/583
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/583
 
 ### New Contributors
 
@@ -69,10 +80,10 @@ Add Laravel 13 support
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/573
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/573
 * Skip empty URL string returned from `toSitemapTag()` by @ekateiva in https://github.com/spatie/laravel-sitemap/pull/577
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/576
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-sitemap/pull/575
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/576
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-sitemap/pull/575
 
 ### New Contributors
 
