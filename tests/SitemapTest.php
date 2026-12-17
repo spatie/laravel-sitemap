@@ -23,6 +23,31 @@ it('can render an empty sitemap', function () {
     assertMatchesXmlSnapshot($this->sitemap->render());
 });
 
+it('leaves out control characters that xml does not allow', function () {
+    $controlCharacters = "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0B\x0C\x0E\x0F"
+        ."\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F";
+    $text = "Café\t東京\n😀\r& < > \" '";
+    $dirtyText = "{$controlCharacters}{$text}{$controlCharacters}";
+
+    $this->sitemap->add(
+        Url::create('https://example.com/page')
+            ->addImage('https://example.com/image.jpg', $dirtyText)
+            ->addVideo('https://example.com/thumbnail.jpg', $dirtyText, $dirtyText, 'https://example.com/video.mp4')
+            ->addNews('Publication', 'en', $dirtyText, $this->now)
+    );
+
+    $xml = $this->sitemap->render();
+    $sitemap = new DOMDocument;
+    $normalizedText = str_replace("\r", "\n", $text);
+
+    expect($xml)->toContain(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'))
+        ->and($sitemap->loadXML($xml))->toBeTrue()
+        ->and($sitemap->getElementsByTagName('caption')->item(0)->textContent)->toBe($normalizedText)
+        ->and($sitemap->getElementsByTagName('description')->item(0)->textContent)->toBe($normalizedText)
+        ->and($sitemap->getElementsByTagNameNS('http://www.google.com/schemas/sitemap-video/1.1', 'title')->item(0)->textContent)->toBe($normalizedText)
+        ->and($sitemap->getElementsByTagNameNS('http://www.google.com/schemas/sitemap-news/0.9', 'title')->item(0)->textContent)->toBe($normalizedText);
+});
+
 it('can write a sitemap to a file', function () {
     $path = temporaryDirectory()->path('test.xml');
 

@@ -90,9 +90,13 @@ class Sitemap implements Renderable, Responsable
         $tags = collect($this->tags)->unique('url')->filter();
         $stylesheetUrl = $this->stylesheetUrl;
 
-        return view('sitemap::sitemap')
+        $xml = view('sitemap::sitemap')
             ->with(compact('tags', 'stylesheetUrl'))
             ->render();
+
+        // XML 1.0 doesn't allow these control characters, not even escaped, so one in a title,
+        // caption or description would make the whole sitemap malformed. Each is a single byte in UTF-8.
+        return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $xml);
     }
 
     public function writeToFile(string $path): static
