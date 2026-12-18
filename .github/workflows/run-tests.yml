@@ -23,7 +23,7 @@ jobs:
             testbench: 11.*
             dependency-version: prefer-stable
             os: windows-latest
-            test-file: tests/SitemapTest.php
+            test-arguments: tests/SitemapTest.php --filter=split
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }} - ${{ matrix.os }}
 
@@ -54,4 +54,4 @@ jobs:
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
       - name: Execute tests
-        run: php vendor/bin/pest ${{ matrix.test-file }}
+        run: php vendor/bin/pest ${{ matrix.test-arguments }}
