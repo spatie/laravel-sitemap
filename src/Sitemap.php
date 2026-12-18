@@ -107,7 +107,7 @@ class Sitemap implements Renderable, Responsable
             return $this;
         }
 
-        foreach ($this->buildSplitSitemaps($path, basename($path)) as $filePath => $xml) {
+        foreach ($this->buildSplitSitemaps($path, $this->toUrlPath($path)) as $filePath => $xml) {
             file_put_contents($filePath, $xml);
         }
 
@@ -168,6 +168,21 @@ class Sitemap implements Renderable, Responsable
         $files[$path] = $index->render();
 
         return $files;
+    }
+
+    /**
+     * The index links each chunk by its url, which is its path in the public directory,
+     * the same way the sitemap generator links them.
+     */
+    protected function toUrlPath(string $filePath): string
+    {
+        $publicPath = rtrim(public_path(), '/').'/';
+
+        if (str_starts_with($filePath, $publicPath)) {
+            return '/'.substr($filePath, strlen($publicPath));
+        }
+
+        return basename($filePath);
     }
 
     protected function shouldSplit(): bool
