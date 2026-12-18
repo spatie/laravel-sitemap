@@ -18,6 +18,12 @@ jobs:
         include:
           - laravel: 13.*
             testbench: 11.*
+          - php: '8.4'
+            laravel: 13.*
+            testbench: 11.*
+            dependency-version: prefer-stable
+            os: windows-latest
+            test-file: tests/SitemapTest.php
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }} - ${{ matrix.os }}
 
@@ -48,4 +54,4 @@ jobs:
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
       - name: Execute tests
-        run: vendor/bin/pest
+        run: php vendor/bin/pest ${{ matrix.test-file }}
