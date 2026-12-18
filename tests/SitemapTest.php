@@ -320,6 +320,38 @@ it('can split a sitemap into multiple files with an index', function () {
         ->and($chunk2)->toContain('/page5');
 });
 
+it('links split files by their public path or falls back to their filename', function (string $directory, string $publicDirectory, string $urlDirectory) {
+    $basePath = temporaryDirectory()->path();
+    $outputDirectory = "{$basePath}/{$directory}";
+    mkdir($outputDirectory, 0777, true);
+    app()->usePublicPath("{$basePath}/{$publicDirectory}");
+    app('url')->forceRootUrl('https://example.com/base');
+    app('url')->forceScheme('https');
+    $path = str_replace('/', DIRECTORY_SEPARATOR, "{$outputDirectory}/sitemap.xml");
+
+    $this->sitemap
+        ->maxTagsPerSitemap(2)
+        ->add('/page1')
+        ->add('/page2')
+        ->add('/page3')
+        ->writeToFile($path);
+
+    $index = simplexml_load_string(file_get_contents($path));
+
+    expect(file_exists("{$outputDirectory}/sitemap_0.xml"))->toBeTrue()
+        ->and(file_exists("{$outputDirectory}/sitemap_1.xml"))->toBeTrue()
+        ->and((string) $index->sitemap[0]->loc)->toBe("https://example.com/base/{$urlDirectory}sitemap_0.xml")
+        ->and((string) $index->sitemap[1]->loc)->toBe("https://example.com/base/{$urlDirectory}sitemap_1.xml");
+})->with([
+    'public root' => ['public', 'public', ''],
+    'nested public directory' => ['public/sitemaps/nested', 'public', 'sitemaps/nested/'],
+    'outside public directory' => ['private/sitemaps', 'public', ''],
+    'public path prefix in sibling directory' => ['public-other/sitemaps', 'public', ''],
+    'trailing separator on public path' => ['public/sitemaps', 'public/', 'sitemaps/'],
+    'Windows trailing separator on public path' => ['public/sitemaps', 'public\\', 'sitemaps/'],
+    'Windows separators on public path' => ['public/nested/sitemaps', 'public\\nested', 'sitemaps/'],
+]);
+
 it('does not split when tag count is within the limit', function () {
     $path = temporaryDirectory()->path('sitemap.xml');
 
@@ -335,7 +367,7 @@ it('does not split when tag count is within the limit', function () {
         ->and($content)->not->toContain('<sitemapindex');
 });
 
-it('can split a sitemap when writing to disk', function () {
+it('can split a sitemap when writing to disk', function (string $directory) {
     Storage::fake('sitemap');
 
     $this->sitemap
@@ -343,16 +375,17 @@ it('can split a sitemap when writing to disk', function () {
         ->add('/page1')
         ->add('/page2')
         ->add('/page3')
-        ->writeToDisk('sitemap', 'sitemap.xml');
+        ->writeToDisk('sitemap', "{$directory}sitemap.xml");
 
-    expect(Storage::disk('sitemap')->exists('sitemap.xml'))->toBeTrue()
-        ->and(Storage::disk('sitemap')->exists('sitemap_0.xml'))->toBeTrue()
-        ->and(Storage::disk('sitemap')->exists('sitemap_1.xml'))->toBeTrue();
+    expect(Storage::disk('sitemap')->exists("{$directory}sitemap.xml"))->toBeTrue()
+        ->and(Storage::disk('sitemap')->exists("{$directory}sitemap_0.xml"))->toBeTrue()
+        ->and(Storage::disk('sitemap')->exists("{$directory}sitemap_1.xml"))->toBeTrue();
 
-    $indexContent = Storage::disk('sitemap')->get('sitemap.xml');
+    $index = simplexml_load_string(Storage::disk('sitemap')->get("{$directory}sitemap.xml"));
 
-    expect($indexContent)->toContain('<sitemapindex');
-});
+    expect((string) $index->sitemap[0]->loc)->toBe("http://localhost/{$directory}sitemap_0.xml")
+        ->and((string) $index->sitemap[1]->loc)->toBe("http://localhost/{$directory}sitemap_1.xml");
+})->with(['', 'sitemaps/nested/']);
 
 it('propagates stylesheet to chunk sitemaps and index when splitting', function () {
     $path = temporaryDirectory()->path('sitemap.xml');
