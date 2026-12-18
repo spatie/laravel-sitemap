@@ -320,6 +320,24 @@ it('can split a sitemap into multiple files with an index', function () {
         ->and($chunk2)->toContain('/page5');
 });
 
+it('links chunks in a subdirectory of the public directory by their path', function () {
+    $publicPath = temporaryDirectory()->path();
+    mkdir("{$publicPath}/sitemaps");
+    app()->usePublicPath($publicPath);
+
+    $this->sitemap
+        ->maxTagsPerSitemap(2)
+        ->add('/page1')
+        ->add('/page2')
+        ->add('/page3')
+        ->writeToFile(public_path('sitemaps/sitemap.xml'));
+
+    expect(file_exists(public_path('sitemaps/sitemap_0.xml')))->toBeTrue()
+        ->and(file_get_contents(public_path('sitemaps/sitemap.xml')))
+        ->toContain('<loc>'.url('sitemaps/sitemap_0.xml').'</loc>')
+        ->toContain('<loc>'.url('sitemaps/sitemap_1.xml').'</loc>');
+});
+
 it('does not split when tag count is within the limit', function () {
     $path = temporaryDirectory()->path('sitemap.xml');
 
