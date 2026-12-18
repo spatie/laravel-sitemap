@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-sitemap` will be documented in this file
 
+## 8.2.2 - 2026-12-18
+
+### Fixed
+
+- Link split sitemap chunks in public subdirectories by their public-relative path ([#601](https://github.com/spatie/laravel-sitemap/pull/601)). Normalize Windows path separators while preserving public-root URLs, the filename fallback outside the public directory, and disk-based writing.
+
+This patch is based on 8.2.1 and retains Laravel 12 and Laravel 13 support. It excludes unrelated unreleased changes on main.
+
+**Full changelog:** https://github.com/spatie/laravel-sitemap/compare/8.2.1...8.2.2
+
 ## 8.2.1 - 2026-12-17
 
 ### Fixed
