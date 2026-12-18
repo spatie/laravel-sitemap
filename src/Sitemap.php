@@ -170,16 +170,13 @@ class Sitemap implements Renderable, Responsable
         return $files;
     }
 
-    /**
-     * The index links each chunk by its url, which is its path in the public directory,
-     * the same way the sitemap generator links them.
-     */
     protected function toUrlPath(string $filePath): string
     {
-        $publicPath = rtrim(public_path(), '/').'/';
+        $filePath = str_replace('\\', '/', $filePath);
+        $publicPath = rtrim(str_replace('\\', '/', public_path()), '/').'/';
 
         if (str_starts_with($filePath, $publicPath)) {
-            return '/'.substr($filePath, strlen($publicPath));
+            return substr($filePath, strlen($publicPath));
         }
 
         return basename($filePath);
