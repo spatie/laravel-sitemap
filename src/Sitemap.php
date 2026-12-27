@@ -4,6 +4,7 @@ namespace Spatie\Sitemap;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Sitemap\Contracts\Sitemapable;
@@ -15,6 +16,9 @@ class Sitemap implements Renderable, Responsable
 {
     /** @var Url[] */
     protected array $tags = [];
+
+    /** @var array<string, Url[]> */
+    protected array $tagsByUrl = [];
 
     protected int $maximumTagsPerSitemap = 0;
 
@@ -61,8 +65,9 @@ class Sitemap implements Renderable, Responsable
             $tag = Url::create($tag);
         }
 
-        if (! in_array($tag, $this->tags)) {
+        if (! in_array($tag, $this->tagsByUrl[$tag->url] ?? [])) {
             $this->tags[] = $tag;
+            $this->tagsByUrl[$tag->url][] = $tag;
         }
 
         return $this;
@@ -87,7 +92,7 @@ class Sitemap implements Renderable, Responsable
 
     public function render(): string
     {
-        $tags = collect($this->tags)->unique('url')->filter();
+        $tags = $this->uniqueTags();
         $stylesheetUrl = $this->stylesheetUrl;
 
         $xml = view('sitemap::sitemap')
@@ -190,11 +195,21 @@ class Sitemap implements Renderable, Responsable
 
     protected function chunkTags(): array
     {
-        return collect($this->tags)
-            ->unique('url')
-            ->filter()
+        return $this->uniqueTags()
             ->chunk($this->maximumTagsPerSitemap)
             ->toArray();
+    }
+
+    /** @return Collection<int, Url> */
+    protected function uniqueTags(): Collection
+    {
+        $tags = [];
+
+        foreach ($this->tags as $tag) {
+            $tags[$tag->url] ??= $tag;
+        }
+
+        return collect($tags)->values();
     }
 
     public function toResponse($request): SymfonyResponse
