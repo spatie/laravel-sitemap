@@ -177,6 +177,34 @@ test('a url object cannot be added twice to the sitemap', function () {
     assertMatchesXmlSnapshot($this->sitemap->render());
 });
 
+it('renders the first tag when an url is added more than once', function () {
+    $this->sitemap
+        ->add(Url::create('/home')->setPriority(0.1))
+        ->add('/contact')
+        ->add(Url::create('/home')->setPriority(0.9));
+
+    expect($this->sitemap->getTags())->toHaveCount(3)
+        ->and($this->sitemap->render())
+        ->toContain('<priority>0.1</priority>')
+        ->not->toContain('<priority>0.9</priority>');
+});
+
+it('renders every url once when a tag is changed after it was added', function () {
+    $tag = Url::create('/old');
+
+    $this->sitemap->add($tag);
+
+    $tag->setUrl('/new');
+
+    $rendered = $this->sitemap
+        ->add('/old')
+        ->add('/new')
+        ->render();
+
+    expect(substr_count($rendered, '/old</loc>'))->toBe(1)
+        ->and(substr_count($rendered, '/new</loc>'))->toBe(1);
+});
+
 test('an instance can return a response', function () {
     $this->sitemap->add(Url::create('/home'));
 
@@ -318,6 +346,27 @@ it('can split a sitemap into multiple files with an index', function () {
     expect($chunk0)->toContain('/page1')->toContain('/page2')
         ->and($chunk1)->toContain('/page3')->toContain('/page4')
         ->and($chunk2)->toContain('/page5');
+});
+
+it('leaves out duplicate urls when splitting', function () {
+    $path = temporaryDirectory()->path('sitemap.xml');
+
+    $this->sitemap
+        ->maxTagsPerSitemap(2)
+        ->add('/page1')
+        ->add(Url::create('/page1')->setPriority(0.9))
+        ->add('/page2')
+        ->add('/page3')
+        ->writeToFile($path);
+
+    $dir = dirname($path);
+
+    expect(file_get_contents("{$dir}/sitemap_0.xml"))
+        ->toContain('/page1')
+        ->toContain('/page2')
+        ->not->toContain('<priority>0.9</priority>')
+        ->and(file_get_contents("{$dir}/sitemap_1.xml"))->toContain('/page3')
+        ->and(file_exists("{$dir}/sitemap_2.xml"))->toBeFalse();
 });
 
 it('links split files by their public path or falls back to their filename', function (string $directory, string $publicDirectory, string $urlDirectory) {
